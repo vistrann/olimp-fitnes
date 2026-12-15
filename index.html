@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OLIMP FITNES — Пауэрлифтинг</title>
+<title>OLIMP FITNES — Карточки клиентов</title>
 <style>
   :root{
     --yellow:#FFD400;
     --black:#0A0A0A;
+    --dark:#141414;
+    --gray:#2a2a2a;
   }
   *{box-sizing:border-box;}
   body{
@@ -87,9 +89,7 @@
     border-radius:0;
   }
   input::placeholder, textarea::placeholder{color:#3a3a3a;}
-  input:focus, textarea:focus, select:focus{
-    background:#fff;
-  }
+  input:focus, textarea:focus, select:focus{background:#fff;}
   textarea{
     width:100%;
     min-height:150px;
@@ -114,11 +114,7 @@
   button:hover{background:var(--yellow);color:var(--black);}
   button.ghost{background:var(--yellow);color:var(--black);}
   button.ghost:hover{background:var(--black);color:var(--yellow);}
-  button.tiny{
-    padding:7px 11px;
-    font-size:11px;
-    border-width:2px;
-  }
+  button.tiny{padding:7px 11px;font-size:11px;border-width:2px;}
 
   /* ---- таблица клиентов ---- */
   .table-wrap{overflow-x:auto;}
@@ -148,9 +144,7 @@
     border-width:2px;
     text-align:center;
   }
-  .days-left{
-    font-weight:900;
-  }
+  .days-left{font-weight:900;}
   .expired{background:var(--black);color:var(--yellow);}
   .soon{text-decoration:underline;}
   .empty{
@@ -162,42 +156,213 @@
     text-transform:uppercase;
     letter-spacing:1px;
   }
+  .client-link{
+    cursor:pointer;
+    text-decoration:underline;
+    font-weight:900;
+  }
+  .client-link:hover{background:var(--black);color:var(--yellow);}
 
-  /* ---- дни недели ---- */
-  .days-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
-    gap:16px;
+  /* ---- модальное окно карточки ---- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,10,10,.75);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:30px 16px;
+    z-index:100;
+    overflow-y:auto;
   }
-  .day-card{
-    border:3px solid var(--black);
-    padding:14px;
+  .overlay.show{display:flex;}
+  .modal{
     background:var(--yellow);
+    border:5px solid var(--black);
+    max-width:760px;
+    width:100%;
+    padding:0;
+    position:relative;
+    margin:auto;
   }
-  .day-card h3{
-    margin:0 0 10px;
-    font-size:16px;
-    text-transform:uppercase;
-    letter-spacing:2px;
+  .modal-head{
     background:var(--black);
     color:var(--yellow);
-    padding:7px 10px;
-    display:inline-block;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
   }
-  .day-card textarea{
-    min-height:170px;
-    font-size:13px;
-}
-  .day-card .saved{
+  .avatar{
+    width:72px;height:72px;
+    border-radius:50%;
+    border:3px solid var(--yellow);
+    background:var(--gray);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;
+    font-weight:900;
+    color:var(--yellow);
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .modal-head .info{flex:1;min-width:150px;}
+  .modal-head .name{
+    font-size:22px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .modal-head .status{
+    font-size:12px;
+    letter-spacing:1px;
+    margin-top:4px;
+    opacity:.85;
+  }
+  .close-btn{
+    background:var(--yellow);
+    color:var(--black);
+    border:none;
+    width:38px;height:38px;
+    font-size:20px;
+    padding:0;
+    line-height:1;
+  }
+  .close-btn:hover{background:#fff;color:var(--black);}
+
+  .modal-body{padding:22px;}
+
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .field label{
     font-size:11px;
     text-transform:uppercase;
     letter-spacing:1px;
-    margin-top:8px;
-    font-weight:700;
-    opacity:0;
-    transition:.3s;
+    font-weight:900;
   }
-  .day-card .saved.show{opacity:1;}
+  .field input{
+    padding:10px;
+    font-size:14px;
+  }
+
+  .photo-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .photo-row input[type=file]{
+    padding:8px;
+    font-size:12px;
+    border-width:2px;
+  }
+
+  .records{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .record{
+    border:3px solid var(--black);
+    padding:12px;
+    text-align:center;
+  }
+  .record .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:900;
+    margin-bottom:6px;
+  }
+  .record input{
+    width:100%;
+    text-align:center;
+    font-size:20px;
+    padding:6px;
+    border-width:2px;
+  }
+
+  .chart-box{
+    border:3px solid var(--black);
+    padding:14px;
+    margin-bottom:22px;
+  }
+  .chart-box h4{
+    margin:0 0 10px;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .chart-box svg{width:100%;height:160px;display:block;}
+
+  .calendar{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+    margin-bottom:22px;
+  }
+  .cal-head{
+    text-align:center;
+    font-size:10px;
+    text-transform:uppercase;
+    font-weight:900;
+    padding:4px 0;
+  }
+  .cal-day{
+    aspect-ratio:1;
+    border:2px solid var(--black);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    position:relative;
+    background:var(--yellow);
+  }
+  .cal-day:hover{background:#fff;}
+  .cal-day.visited{background:var(--black);color:var(--yellow);}
+  .cal-day.empty-day{border-color:transparent;cursor:default;}
+  .cal-day.today{outline:3px solid #ff5c39;outline-offset:-3px;}
+
+  .notes-area{
+    width:100%;
+    min-height:90px;
+    font-size:13px;
+    margin-bottom:18px;
+  }
+
+  .progress-bar{
+    height:16px;
+    border:3px solid var(--black);
+    background:#fff;
+    margin:10px 0 6px;
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--black);
+    transition:width .3s;
+  }
+  .progress-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:900;
+    margin-bottom:16px;
+  }
 
   footer{
     border-top:6px solid var(--black);
@@ -230,16 +395,14 @@
 <header>
   <div>
     <div class="logo">OLIMP <span>FITNES</span></div>
-    <div class="sub">Пауэрлифтинг · Сила · Дисциплина</div>
+    <div class="sub">Пауэрлифтинг · Карточки клиентов</div>
   </div>
 </header>
 
 <main>
 
-  <!-- КЛИЕНТЫ -->
   <section>
     <h2>Клиенты и абонементы</h2>
-
     <div class="stats" id="stats"></div>
 
     <div class="row">
@@ -254,7 +417,7 @@
           <tr>
             <th>#</th>
             <th>Клиент</th>
-            <th>Осталось дней</th>
+            <th>Осталось</th>
             <th>Статус</th>
             <th>Действия</th>
           </tr>
@@ -265,19 +428,87 @@
     <div class="empty" id="clientEmpty" style="display:none;">Пока нет клиентов — добавь первого</div>
   </section>
 
-  <!-- ПЛАН ТРЕНИРОВОК -->
-  <section>
-    <h2>План тренировок</h2>
-    <div class="days-grid" id="daysGrid"></div>
-  </section>
-
 </main>
+
+<!-- Модальное окно карточки -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="avatar" id="mAvatar">?</div>
+      <div class="info">
+        <div class="name" id="mName">—</div>
+        <div class="status" id="mStatus">—</div>
+      </div>
+      <button class="close-btn" onclick="closeCard()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="progress-label" id="mProgressLabel">Абонемент</div>
+      <div class="progress-bar"><div class="progress-fill" id="mProgress" style="width:0%"></div></div>
+
+      <div class="photo-row">
+        <input type="file" accept="image/*" id="photoInput" onchange="uploadPhoto(event)">
+        <button class="tiny ghost" onclick="removePhoto()">Убрать фото</button>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>Вес, кг</label>
+          <input type="number" id="fWeight" placeholder="—" oninput="saveField('weight', this.value)">
+        </div>
+        <div class="field">
+          <label>Рост, см</label>
+          <input type="number" id="fHeight" placeholder="—" oninput="saveField('height', this.value)">
+        </div>
+        <div class="field">
+          <label>Разряд</label>
+          <input type="text" id="fRank" placeholder="—" oninput="saveField('rank', this.value)">
+        </div>
+        <div class="field">
+          <label>Телефон</label>
+          <input type="text" id="fPhone" placeholder="—" oninput="saveField('phone', this.value)">
+        </div>
+      </div>
+
+      <h2 style="font-size:16px;">Личные рекорды</h2>
+      <div class="records">
+        <div class="record">
+          <div class="label">Жим лёжа</div>
+          <input type="number" id="rBench" placeholder="0" oninput="saveRecord('bench', this.value)">
+        </div>
+        <div class="record">
+          <div class="label">Присед</div>
+          <input type="number" id="rSquat" placeholder="0" oninput="saveRecord('squat', this.value)">
+        </div>
+        <div class="record">
+          <div class="label">Тяга</div>
+          <input type="number" id="rDead" placeholder="0" oninput="saveRecord('dead', this.value)">
+        </div>
+      </div>
+
+      <h2 style="font-size:16px;">Прогресс силы</h2>
+      <div class="chart-box">
+        <h4 id="chartTitle">Общий прогресс (сумма трёх упражнений)</h4>
+        <svg id="progressChart" viewBox="0 0 400 160" preserveAspectRatio="none"></svg>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <input type="number" id="newResult" placeholder="Новый результат, кг" style="flex:1;min-width:120px;font-size:12px;padding:8px;">
+          <button class="tiny" onclick="addResult()">Добавить точку</button>
+        </div>
+      </div>
+
+      <h2 style="font-size:16px;">Посещения (текущий месяц)</h2>
+      <div class="calendar" id="calendar"></div>
+
+      <h2 style="font-size:16px;">Заметки тренера</h2>
+      <textarea class="notes-area" id="fNotes" placeholder="Травмы, особенности, цели..." oninput="saveField('notes', this.value)"></textarea>
+    </div>
+  </div>
+</div>
 
 <footer>OLIMP FITNES · Данные хранятся в этом браузере</footer>
 
 <script>
-/* ================= КЛИЕНТЫ ================= */
-const CLIENT_KEY = 'olimp_clients_v1';
+const CLIENT_KEY = 'olimp_clients_v2';
 const PLAN_KEY   = 'olimp_plan_v1';
 
 function load(key, fallback){
@@ -287,6 +518,27 @@ function load(key, fallback){
 function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 
 let clients = load(CLIENT_KEY, []);
+// миграция со старого ключа v1
+if(clients.length === 0){
+  const old = load('olimp_clients_v1', []);
+  if(old.length){
+    clients = old.map(c => ({
+      id:c.id, name:c.name, days:c.days,
+      totalDays:c.days,
+      photo:null, weight:'', height:'', rank:'', phone:'',
+      bench:0, squat:0, dead:0,
+      history:[], visits:{}, notes:''
+    }));
+    save(CLIENT_KEY, clients);
+  }
+}
+
+let currentId = null;
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
 function addClient(){
   const nameEl = document.getElementById('clientName');
@@ -297,7 +549,12 @@ function addClient(){
   if(!name){ nameEl.focus(); return; }
   if(isNaN(days) || days < 0){ daysEl.focus(); return; }
 
-  clients.push({ id: Date.now(), name, days });
+  clients.push({
+    id: Date.now(), name, days, totalDays: days || 1,
+    photo:null, weight:'', height:'', rank:'', phone:'',
+    bench:0, squat:0, dead:0,
+    history:[], visits:{}, notes:''
+  });
   nameEl.value = '';
   daysEl.value = '';
   save(CLIENT_KEY, clients);
@@ -352,7 +609,7 @@ function renderClients(){
 
     tr.innerHTML = `
       <td>${i + 1}</td>
-      <td>${escapeHtml(c.name)}</td>
+      <td><span class="client-link" onclick="openCard(${c.id})">${esc(c.name)}</span></td>
       <td class="num">
         <input class="days-input" type="number" min="0" value="${c.days}"
                onchange="setDays(${c.id}, this.value)">
@@ -362,14 +619,13 @@ function renderClients(){
       <td>
         <button class="tiny ghost" onclick="changeDays(${c.id}, -1)">−1</button>
         <button class="tiny ghost" onclick="changeDays(${c.id}, 1)">+1</button>
-        <button class="tiny ghost" onclick="changeDays(${c.id}, 10)">+10</button>
+        <button class="tiny ghost" onclick="changeDays(${c.id}, 30)">+30</button>
         <button class="tiny" onclick="deleteClient(${c.id})">✕</button>
       </td>
     `;
     body.appendChild(tr);
   });
 
-  // статистика
   const total = clients.length;
   const active = clients.filter(c => c.days > 0).length;
   const expired = clients.filter(c => c.days === 0).length;
@@ -380,55 +636,209 @@ function renderClients(){
   `;
 }
 
-/* ================= ПЛАН ТРЕНИРОВОК ================= */
-const DAYS = [
-  { key:'mon', label:'Понедельник' },
-  { key:'tue', label:'Вторник' },
-  { key:'wed', label:'Среда' },
-  { key:'thu', label:'Четверг' },
-  { key:'fri', label:'Пятница' },
-  { key:'sat', label:'Суббота' },
-  { key:'sun', label:'Воскресенье' }
-];
+/* ================= КАРТОЧКА КЛИЕНТА ================= */
+function openCard(id){
+  currentId = id;
+  const c = clients.find(x => x.id === id);
+  if(!c) return;
 
-let plan = load(PLAN_KEY, {});
+  document.getElementById('mName').textContent = c.name;
+  document.getElementById('mStatus').textContent =
+    c.days === 0 ? 'Абонемент истёк' :
+    c.days <= 5 ? 'Скоро закончится' :
+    'Активный клиент · осталось ' + c.days + ' дн.';
 
-function renderPlan(){
-  const grid = document.getElementById('daysGrid');
-  grid.innerHTML = '';
-  DAYS.forEach(d => {
-    const card = document.createElement('div');
-    card.className = 'day-card';
-    card.innerHTML = `
-      <h3>${d.label}</h3>
-      <textarea id="plan_${d.key}" placeholder="Упражнения, подходы, повторения...">${escapeHtml(plan[d.key] || '')}</textarea>
-      <div class="saved" id="saved_${d.key}">Сохранено ✓</div>
-    `;
-    grid.appendChild(card);
+  // аватар
+  const av = document.getElementById('mAvatar');
+  if(c.photo){
+    av.innerHTML = '<img src="' + c.photo + '">';
+  } else {
+    av.textContent = c.name.trim().charAt(0).toUpperCase() || '?';
+  }
 
-    const ta = card.querySelector('textarea');
-    const savedEl = card.querySelector('.saved');
-    let timer;
-    ta.addEventListener('input', () => {
-      plan[d.key] = ta.value;
-      save(PLAN_KEY, plan);
-      clearTimeout(timer);
-      savedEl.classList.add('show');
-      timer = setTimeout(() => savedEl.classList.remove('show'), 1200);
-    });
+  // прогресс-бар
+  const total = c.totalDays || Math.max(c.days, 1);
+  const pct = Math.min(100, Math.round((c.days / total) * 100));
+  document.getElementById('mProgress').style.width = pct + '%';
+  document.getElementById('mProgressLabel').textContent =
+    'Абонемент: ' + c.days + ' из ' + total + ' дн.';
+
+  document.getElementById('fWeight').value = c.weight || '';
+  document.getElementById('fHeight').value = c.height || '';
+  document.getElementById('fRank').value = c.rank || '';
+  document.getElementById('fPhone').value = c.phone || '';
+  document.getElementById('rBench').value = c.bench || '';
+  document.getElementById('rSquat').value = c.squat || '';
+  document.getElementById('rDead').value = c.dead || '';
+  document.getElementById('fNotes').value = c.notes || '';
+  document.getElementById('newResult').value = '';
+
+  renderChart(c);
+  renderCalendar(c);
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeCard(){
+  document.getElementById('overlay').classList.remove('show');
+  currentId = null;
+  renderClients();
+}
+
+function saveField(field, value){
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+  c[field] = value;
+  save(CLIENT_KEY, clients);
+}
+
+function saveRecord(field, value){
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+  c[field] = parseInt(value, 10) || 0;
+  save(CLIENT_KEY, clients);
+}
+
+function uploadPhoto(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+
+  const reader = new FileReader();
+  reader.onload = function(){
+    // уменьшаем до 300px, чтобы не раздувать хранилище
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      const size = 300;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const min = Math.min(img.width, img.height);
+      const sx = (img.width - min) / 2;
+      const sy = (img.height - min) / 2;
+      ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+      c.photo = canvas.toDataURL('image/jpeg', 0.75);
+      save(CLIENT_KEY, clients);
+      openCard(currentId);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(){
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+  c.photo = null;
+  save(CLIENT_KEY, clients);
+  openCard(currentId);
+}
+
+/* график */
+function renderChart(c){
+  const svg = document.getElementById('progressChart');
+  const history = c.history || [];
+  const sum = (c.bench||0) + (c.squat||0) + (c.dead||0);
+  document.getElementById('chartTitle').textContent =
+    'Общий прогресс (сумма трёх упражнений): ' + sum + ' кг';
+
+  if(history.length === 0){
+    svg.innerHTML = '<text x="200" y="85" text-anchor="middle" fill="#0A0A0A" font-size="12" font-weight="700">Нет данных — добавь результат ниже</text>';
+    return;
+  }
+
+  const W = 400, H = 160, P = 20;
+  const max = Math.max(...history.map(h => h.value)) * 1.1 || 100;
+  const min = Math.min(...history.map(h => h.value)) * 0.9 || 0;
+
+  const points = history.map((h, i) => {
+    const x = history.length === 1 ? W/2 : P + (i / (history.length - 1)) * (W - P*2);
+    const y = H - P - ((h.value - min) / (max - min || 1)) * (H - P*2);
+    return { x, y, value:h.value, date:h.date };
   });
+
+  let pathD = '';
+  points.forEach((p, i) => {
+    pathD += (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ' ';
+  });
+
+  let circles = '';
+  points.forEach(p => {
+    circles += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#0A0A0A"/>
+                <text x="${p.x.toFixed(1)}" y="${(p.y-10).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#0A0A0A">${p.value}</text>`;
+  });
+
+  svg.innerHTML = `<path d="${pathD}" fill="none" stroke="#0A0A0A" stroke-width="3"/>${circles}`;
 }
 
-/* ================= УТИЛИТЫ ================= */
-function escapeHtml(str){
-  return String(str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function addResult(){
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+  const val = parseInt(document.getElementById('newResult').value, 10);
+  if(isNaN(val) || val <= 0) return;
+  if(!c.history) c.history = [];
+  c.history.push({ value: val, date: new Date().toISOString().slice(0,10) });
+  save(CLIENT_KEY, clients);
+  renderChart(c);
+  document.getElementById('newResult').value = '';
 }
 
-/* ================= СТАРТ ================= */
+/* календарь */
+function renderCalendar(c){
+  const el = document.getElementById('calendar');
+  el.innerHTML = '';
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const startOffset = (firstDay + 6) % 7; // пн = 0
+
+  const heads = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  heads.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'cal-head';
+    d.textContent = h;
+    el.appendChild(d);
+  });
+
+  for(let i = 0; i < startOffset; i++){
+    const d = document.createElement('div');
+    d.className = 'cal-day empty-day';
+    el.appendChild(d);
+  }
+
+  const today = now.getDate();
+  for(let d = 1; d <= daysInMonth; d++){
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const div = document.createElement('div');
+    div.className = 'cal-day' + ((c.visits && c.visits[key]) ? ' visited' : '') + (d === today ? ' today' : '');
+    div.textContent = d;
+    div.onclick = () => toggleVisit(key);
+    el.appendChild(div);
+  }
+}
+
+function toggleVisit(key){
+  const c = clients.find(x => x.id === currentId);
+  if(!c) return;
+  if(!c.visits) c.visits = {};
+  if(c.visits[key]) delete c.visits[key];
+  else c.visits[key] = true;
+  save(CLIENT_KEY, clients);
+  renderCalendar(c);
+}
+
+/* закрытие по клику на фон и Esc */
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target === this) closeCard();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeCard();
+});
+
 renderClients();
-renderPlan();
 </script>
 </body>
 </html>
